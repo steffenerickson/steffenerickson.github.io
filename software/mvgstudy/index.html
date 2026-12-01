@@ -82,7 +82,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-04515a8f720fd351a221d4d6ff94f37b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-571acde573a3a9828925b70c56ca5ce3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -187,10 +187,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#multivariate-covariance-components" id="toc-multivariate-covariance-components" class="nav-link" data-scroll-target="#multivariate-covariance-components">Multivariate covariance components</a></li>
   <li><a href="#unbalanced-designs-handled-exactly" id="toc-unbalanced-designs-handled-exactly" class="nav-link" data-scroll-target="#unbalanced-designs-handled-exactly">Unbalanced designs, handled exactly</a></li>
+  <li><a href="#missing-outcomes-listwise-or-pairwise" id="toc-missing-outcomes-listwise-or-pairwise" class="nav-link" data-scroll-target="#missing-outcomes-listwise-or-pairwise">Missing outcomes: listwise or pairwise</a></li>
   <li><a href="#bootstrap-inference" id="toc-bootstrap-inference" class="nav-link" data-scroll-target="#bootstrap-inference">Bootstrap inference</a></li>
   <li><a href="#decision-studies-and-llm-measurement-designs" id="toc-decision-studies-and-llm-measurement-designs" class="nav-link" data-scroll-target="#decision-studies-and-llm-measurement-designs">Decision studies and LLM measurement designs</a></li>
   <li><a href="#projecting-crr-with-mvcrr" id="toc-projecting-crr-with-mvcrr" class="nav-link" data-scroll-target="#projecting-crr-with-mvcrr">Projecting CRR with mvcrr</a></li>
   </ul></li>
+  <li><a href="#python" id="toc-python" class="nav-link" data-scroll-target="#python">Python</a></li>
   <li><a href="#syntax-reference" id="toc-syntax-reference" class="nav-link" data-scroll-target="#syntax-reference">Syntax reference</a></li>
   <li><a href="#citation" id="toc-citation" class="nav-link" data-scroll-target="#citation">Citation</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
@@ -205,6 +207,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1 class="title">mvgstudy</h1>
   <div class="quarto-categories">
     <div class="quarto-category">Stata</div>
+    <div class="quarto-category">Python</div>
     <div class="quarto-category">psychometrics</div>
     <div class="quarto-category">generalizability theory</div>
   </div>
@@ -235,13 +238,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Version 1.3.3</strong> · <a href="https://github.com/steffenerickson/mvgstudy">GitHub</a> · <a href="https://github.com/steffenerickson/mvgstudy/issues">Issues</a></p>
+<p><strong>Version 1.6.0</strong> · <a href="https://github.com/steffenerickson/mvgstudy">GitHub</a> · <a href="https://github.com/steffenerickson/mvgstudy/issues">Issues</a> · <a href="https://github.com/steffenerickson/mvgstudy_python">Python port</a> (0.2.0)</p>
 </div>
 </div>
 </div>
 <section id="what-it-does" class="level2">
 <h2 class="anchored" data-anchor-id="what-it-does">What it does</h2>
-<p><code>mvgstudy</code> estimates variance and covariance components for multifaceted generalizability (G-study) designs, following Brennan (2001). It supports any combination of crossed and nested facets, univariate and multivariate outcomes, balanced and unbalanced designs, and data with missing outcome values. For balanced designs it uses the SSCP-based method-of-moments estimator derived from a MANOVA decomposition; for unbalanced designs it automatically switches to the exact CP-terms estimator (Brennan, 2001, Sec. 11.1.3), solving the linear system directly with no harmonic-mean approximation.</p>
+<p><code>mvgstudy</code> estimates variance and covariance components for multifaceted generalizability (G-study) designs, following Brennan (2001). It supports any combination of crossed and nested facets, univariate and multivariate outcomes, balanced and unbalanced designs, and data with missing outcome values. For balanced designs it uses the SSCP-based method-of-moments estimator derived from a MANOVA decomposition; for unbalanced designs it automatically switches to the analogous TP-terms estimator (Henderson’s Method 1; Brennan, 2001, Sec. 11.1.2), solving the linear system directly with no harmonic-mean approximation. Missing outcome values are handled listwise by default or pairwise with <code>missing(pairwise)</code>.</p>
 <p>Existing Stata options for G-theory stop at univariate, balanced designs and point estimates. <code>mvgstudy</code> adds three things researchers routinely need: <strong>multivariate designs</strong> (full covariance component matrices for each effect, not just variances), <strong>exact handling of unbalanced data</strong> (unequal cell sizes and missing observations, detected and handled automatically), and <strong>statistical inference</strong> — bootstrap standard errors and bias-corrected accelerated (BCa) confidence intervals via cluster-level resampling of any facet or combination of facets, following the Li et al.&nbsp;(2023) taxonomy of bootstrap units.</p>
 <p>The package ships as a suite of three commands:</p>
 <table class="caption-top table">
@@ -275,7 +278,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="installation">Installation</h2>
 <p>From GitHub:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>net install mvgstudy, from(<span class="st">"https://raw.githubusercontent.com/steffenerickson/mvgstudy/main/"</span>) <span class="kw">replace</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Requirements: Stata 16 or later. No dependencies outside official Stata.</p>
+<p>Requirements: Stata 19 or later. No dependencies outside official Stata.</p>
+<p>The same methods are available in Python (<code>pip install git+https://github.com/steffenerickson/mvgstudy_python</code>); see <a href="#python">Python</a> below.</p>
 </section>
 <section id="quick-start" class="level2">
 <h2 class="anchored" data-anchor-id="quick-start">Quick start</h2>
@@ -294,13 +298,29 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="unbalanced-designs-handled-exactly" class="level3">
 <h3 class="anchored" data-anchor-id="unbalanced-designs-handled-exactly">Unbalanced designs, handled exactly</h3>
-<p>Unequal cell sizes are detected automatically and estimated with the exact CP-terms method — unbiased and consistent, with a documented fallback (and warning) to the harmonic-mean approximation only when the coefficient matrix is rank-deficient. Eight canonical designs (p×i, i:p, p×i×h, p×(i:h), (i:p)×h, i:(p×h), (i×h):p, i:h:p) are validated against hand calculations under both balance and random missingness.</p>
+<p>Unequal cell sizes are detected automatically and estimated with analogous TP terms (Henderson’s Method 1) — unbiased, invariant to adding a constant to an outcome, and identical to the ANOVA solution on balanced data — with a documented fallback (and warning) to the harmonic-mean approximation only when the coefficient matrix is rank-deficient. Eight canonical designs (p×i, i:p, p×i×h, p×(i:h), (i:p)×h, i:(p×h), (i×h):p, i:h:p) are validated against hand calculations under both balance and random missingness.</p>
+</section>
+<section id="missing-outcomes-listwise-or-pairwise" class="level3">
+<h3 class="anchored" data-anchor-id="missing-outcomes-listwise-or-pairwise">Missing outcomes: listwise or pairwise</h3>
+<p>By default, a row with any missing outcome is dropped (<code>missing(listwise)</code>). With <code>missing(pairwise)</code>, each variance is estimated from the rows where its outcome is observed and each covariance from the rows of its two outcomes: outcomes observed on the same rows are estimated together, and covariances between outcomes observed on different rows use cross-pattern CP terms (Brennan, 2001, Sec. 11.1.3). When outcomes are coded or collected separately, this keeps much more of the data. <code>r(pair_method)</code> and <code>r(n_pair)</code> record how and from how many rows each element was estimated:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>mvgstudy (x1 <span class="kw">x2</span> = p#i#h), <span class="fu">missing</span>(pairwise)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">matrix</span> <span class="ot">list</span> <span class="fu">r</span>(pair_method)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-simple callout-important">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Version 1.6.0 changes estimates for unbalanced data.</strong> Earlier versions used CP terms for unbalanced designs. Both estimators are unbiased, but in a simulation study (440 conditions × 2,000 replications) the TP terms were never meaningfully less precise and reduced the standard deviation of interaction and residual components by up to 65%. Balanced results are unchanged; unbalanced results typically move by 0.01–0.03. Version 1.6.0 also removes the deprecated <code>mvcrr</code> option <code>biascorrect</code> and the <code>r(*_orth)</code> aliases. See the <a href="https://github.com/steffenerickson/mvgstudy/blob/main/CHANGELOG.md">CHANGELOG</a>.</p>
+</div>
+</div>
+</div>
 </section>
 <section id="bootstrap-inference" class="level3">
 <h3 class="anchored" data-anchor-id="bootstrap-inference">Bootstrap inference</h3>
 <p>The <code>bootstrap</code> option adds standard errors and BCa confidence intervals for every component via cluster-level resampling. The resampling unit is any facet or set of facets (<code>bootunit(p)</code>, <code>bootunit(p i)</code>, …), with within-parent-group resampling for nested facets. The stored bootstrap distribution propagates automatically to <code>mvdstudy</code>, so D-study reliability projections carry confidence intervals too:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>mvgstudy (x1 <span class="kw">x2</span> = <span class="kw">p</span> i <span class="kw">h</span> p#i p#h i#h p#i#h), <span class="kw">bootstrap</span> reps(1000) <span class="dv">seed</span>(42)</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>mvdstudy, object(<span class="kw">p</span>) errortype(relative) current <span class="kw">bootstrap</span> ci_level(95)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>mvgstudy (x1 <span class="kw">x2</span> = <span class="kw">p</span> i <span class="kw">h</span> p#i p#h i#h p#i#h), <span class="kw">bootstrap</span> reps(1000) <span class="dv">seed</span>(42)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>mvdstudy, object(<span class="kw">p</span>) errortype(relative) current <span class="kw">bootstrap</span> ci_level(95)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="decision-studies-and-llm-measurement-designs" class="level3">
 <h3 class="anchored" data-anchor-id="decision-studies-and-llm-measurement-designs">Decision studies and LLM measurement designs</h3>
@@ -310,19 +330,29 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 class="anchored" data-anchor-id="projecting-crr-with-mvcrr">Projecting CRR with mvcrr</h3>
 <p><code>mvcrr</code> is a post-estimation command. It reads a G-study fit to exactly three per-cell outcomes: the classifier’s estimated false-positive intercept (<code>Ahat</code>), class separation (<code>Jhat</code>), and prevalence (<code>pihat</code>), each computed upstream from gold-labeled utterances. It then projects construct-relevant reliability for the facet sample sizes you plan to collect.</p>
 <p><strong>Persons with replicated lessons.</strong> Fit the nested persons-with-lessons design, then project to four lessons per teacher. The <code>current</code> option projects at the observed sizes instead, and <code>bootstrap</code> carries BCa confidence intervals through from a bootstrapped G-study:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">use</span> mvcrrexampledata.dta, <span class="kw">clear</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>mvgstudy (Ahat Jhat pihat = <span class="kw">p</span> <span class="ot">l</span>|<span class="kw">p</span>)</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>mvcrr, object(<span class="kw">p</span>) nfacet(<span class="ot">l</span> 4)</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>mvgstudy (Ahat Jhat pihat = <span class="kw">p</span> <span class="ot">l</span>|<span class="kw">p</span>), <span class="kw">bootstrap</span> reps(1000) <span class="dv">seed</span>(90210)</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>mvcrr, object(<span class="kw">p</span>) nfacet(<span class="ot">l</span> 4) <span class="kw">bootstrap</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">use</span> mvcrrexampledata.dta, <span class="kw">clear</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>mvgstudy (Ahat Jhat pihat = <span class="kw">p</span> <span class="ot">l</span>|<span class="kw">p</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>mvcrr, object(<span class="kw">p</span>) nfacet(<span class="ot">l</span> 4)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>mvgstudy (Ahat Jhat pihat = <span class="kw">p</span> <span class="ot">l</span>|<span class="kw">p</span>), <span class="kw">bootstrap</span> reps(1000) <span class="dv">seed</span>(90210)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>mvcrr, object(<span class="kw">p</span>) nfacet(<span class="ot">l</span> 4) <span class="kw">bootstrap</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Two random facets.</strong> With persons crossed by lessons and raters, give every non-object facet a D-study size. Naming a facet in <code>fix()</code> instead treats it as fixed, so its differential classifier functioning is charged against validity rather than averaged out as error:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">use</span> mvcrrexampledata_plr.dta, <span class="kw">clear</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>mvgstudy (Ahat Jhat pihat = <span class="kw">p</span> <span class="ot">l</span> <span class="fu">r</span> p#l p#r l#r p#l#r)</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>mvcrr, object(<span class="kw">p</span>) nfacet(<span class="ot">l</span> 4 <span class="fu">r</span> 2)</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>mvcrr, object(<span class="kw">p</span>) nfacet(<span class="fu">r</span> 2) fix(<span class="ot">l</span> 4)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">use</span> mvcrrexampledata_plr.dta, <span class="kw">clear</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>mvgstudy (Ahat Jhat pihat = <span class="kw">p</span> <span class="ot">l</span> <span class="fu">r</span> p#l p#r l#r p#l#r)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>mvcrr, object(<span class="kw">p</span>) nfacet(<span class="ot">l</span> 4 <span class="fu">r</span> 2)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>mvcrr, object(<span class="kw">p</span>) nfacet(<span class="fu">r</span> 2) fix(<span class="ot">l</span> 4)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The projected CRR, its zero-covariance version, λ, and the underlying reliability coefficients are returned in <code>r()</code>. Run <code>mata drop c</code> when finished.</p>
 </section>
+</section>
+<section id="python" class="level2">
+<h2 class="anchored" data-anchor-id="python">Python</h2>
+<p><a href="https://github.com/steffenerickson/mvgstudy_python"><code>mvgstudy</code> for Python</a> (version 0.2.0) ports the Stata package and reproduces its results to numerical precision: every stored result of 297 Stata test fixtures is matched by the Python version. The same G-study, D-study and CRR analyses run on a pandas DataFrame:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mvgstudy <span class="im">as</span> mvg</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> mvg.load_example(<span class="st">"mvgstudyexampledata"</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> mvg.gstudy(df, <span class="st">"x1 x2 = p#i#h"</span>, missing<span class="op">=</span><span class="st">"pairwise"</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> g.dstudy(<span class="bu">object</span><span class="op">=</span><span class="st">"p"</span>, errortype<span class="op">=</span><span class="st">"relative"</span>, current<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="syntax-reference" class="level2">
 <h2 class="anchored" data-anchor-id="syntax-reference">Syntax reference</h2>
@@ -330,13 +360,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="citation" class="level2">
 <h2 class="anchored" data-anchor-id="citation">Citation</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bibtex code-with-copy"><code class="sourceCode bibtex"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">@software{erickson2026mvgstudy,</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">  author  = {Erickson, Steffen},</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">  title   = {mvgstudy: Stata commands for multivariate generalizability and decision studies},</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">  version = {1.3.3},</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">  year    = {2026},</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">  url     = {https://github.com/steffenerickson/mvgstudy}</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bibtex code-with-copy"><code class="sourceCode bibtex"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">@software{erickson2026mvgstudy,</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">  author  = {Erickson, Steffen},</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">  title   = {mvgstudy: Stata commands for multivariate generalizability and decision studies},</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co">  version = {1.6.0},</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co">  year    = {2026},</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co">  url     = {https://github.com/steffenerickson/mvgstudy}</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>A companion paper is in preparation for the <em>Stata Journal</em>.</p>
 </section>
 <section id="references" class="level2">
